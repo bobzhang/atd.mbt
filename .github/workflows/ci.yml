@@ -42,6 +42,7 @@ jobs:
         run: moon check --deny-warn --target all
 
       - name: Check generated interfaces
+        if: matrix.moonbit-version == 'pre-release'
         run: |
           moon info
           git diff --exit-code -- '*.mbti'

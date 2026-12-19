@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/format"
 
 import {
@@ -55,9 +55,7 @@ pub(all) enum Arg {
   Format(String)
 }
 
-pub struct Formatter {
-  // private fields
-}
+type Formatter
 pub fn Formatter::Formatter((StringView) -> Unit, flush? : () -> Unit) -> Self
 pub fn Formatter::close_box(Self) -> Unit
 pub fn Formatter::close_stag(Self) -> Unit
@@ -158,9 +156,7 @@ pub(all) struct StagFunctions {
   print_close_stag : (Stag) -> Unit
 }
 
-pub struct SymbolicOutputBuffer {
-  // private fields
-}
+type SymbolicOutputBuffer
 pub fn SymbolicOutputBuffer::SymbolicOutputBuffer() -> Self
 pub fn SymbolicOutputBuffer::add(Self, SymbolicOutputItem) -> Unit
 pub fn SymbolicOutputBuffer::clear(Self) -> Unit

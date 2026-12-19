@@ -671,8 +671,8 @@ pub extend SymbolicOutputItem with Debug::{to_repr}
 ///|
 /// A buffer of symbolic output: pretty-printing with no low-level output,
 /// so that the output can be post-processed.
-pub struct SymbolicOutputBuffer {
-  priv items : Array[SymbolicOutputItem]
+struct SymbolicOutputBuffer {
+  items : Array[SymbolicOutputItem]
 }
 
 ///|
