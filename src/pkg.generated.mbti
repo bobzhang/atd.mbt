@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/atd"
 
 import {
@@ -408,9 +408,7 @@ pub fn TypeName::to_string(Self) -> String
 pub impl Compare for TypeName
 pub impl Show for TypeName
 
-pub struct UniqueNames {
-  // private fields
-}
+type UniqueNames
 #alias(new, deprecated)
 pub fn UniqueNames::UniqueNames(reserved_identifiers~ : Array[String], reserved_prefixes~ : Array[String], safe_prefix~ : String) -> Self
 pub fn UniqueNames::all(Self) -> Array[(String, String)]

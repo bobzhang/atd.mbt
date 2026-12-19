@@ -42,6 +42,7 @@ jobs:
         run: moon check --deny-warn --target all
 
       - name: Check generated interfaces
+        if: matrix.moonbit-version == 'pre-release'
         run: |
           moon info
           git diff --exit-code -- '*.mbti'
@@ -70,4 +71,8 @@ jobs:
       - name: Check that the generated test fixtures are up to date
         run: |
           moonx scripts/regen_fixtures.mbtx
-          git diff --exit-code
+          if [ "${{ matrix.moonbit-version }}" = "pre-release" ]; then
+            git diff --exit-code
+          else
+            git diff --exit-code -- . ':!*.mbti'
+          fi

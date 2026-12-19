@@ -131,32 +131,32 @@ pub(all) struct StagFunctions {
 
 ///|
 /// A pretty-printer: the pretty-printing engine and its state.
-pub struct Formatter {
-  priv scan_stack : Array[ScanElem]
-  priv format_stack : Array[FormatElem]
-  priv tbox_stack : Array[TBox]
-  priv tag_stack : Array[Stag]
-  priv mark_stack : Array[Stag]
+struct Formatter {
+  scan_stack : Array[ScanElem]
+  format_stack : Array[FormatElem]
+  tbox_stack : Array[TBox]
+  tag_stack : Array[Stag]
+  mark_stack : Array[Stag]
   // The sizes are 64-bit integers, like OCaml's (63-bit) integers on 64-bit
   // platforms: texts of unknown size count for `pp_infinity`, which would
   // overflow 32-bit integers.
-  priv mut margin : Int64
-  priv mut min_space_left : Int64
+  mut margin : Int64
+  mut min_space_left : Int64
   /// maximum value of indentation: no box can be opened further
-  priv mut max_indent : Int64
-  priv mut space_left : Int64
-  priv mut current_indent : Int64
-  priv mut is_new_line : Bool
-  priv mut left_total : Int64
-  priv mut right_total : Int64
-  priv mut curr_depth : Int32
-  priv mut max_boxes : Int32
-  priv mut ellipsis : String
-  priv mut out : OutFunctions
-  priv mut print_tags : Bool
-  priv mut mark_tags : Bool
-  priv mut stag_functions : StagFunctions
-  priv queue : @deque.Deque[QueueElem]
+  mut max_indent : Int64
+  mut space_left : Int64
+  mut current_indent : Int64
+  mut is_new_line : Bool
+  mut left_total : Int64
+  mut right_total : Int64
+  mut curr_depth : Int32
+  mut max_boxes : Int32
+  mut ellipsis : String
+  mut out : OutFunctions
+  mut print_tags : Bool
+  mut mark_tags : Bool
+  mut stag_functions : StagFunctions
+  queue : @deque.Deque[QueueElem]
 }
 
 ///|
