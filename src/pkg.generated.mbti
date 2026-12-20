@@ -234,7 +234,7 @@ pub(all) struct Import {
   name : String
   types : Array[ImportedType]
 }
-pub fn Import::new(loc~ : Loc, path~ : Array[String], annot~ : Array[AnnotSection], alias_? : String, types~ : Array[ImportedType]) -> Self
+pub fn Import::Import(loc~ : Loc, path~ : Array[String], annot~ : Array[AnnotSection], alias_? : String, types~ : Array[ImportedType]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ImportedType {
