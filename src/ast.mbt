@@ -753,7 +753,7 @@ pub fn Module::remove_wrap_constructs(self : Module) -> Module {
 
 ///|
 /// Create an import, computing its local name.
-pub fn Import::new(
+pub fn Import::Import(
   loc~ : Loc,
   path~ : Array[String],
   annot~ : Annot,

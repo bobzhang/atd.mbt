@@ -187,7 +187,7 @@ fn Parser::from_import(self : Parser) -> Import raise Error {
     self.advance()
     types.push(self.imported_type_item())
   }
-  Import::new(loc=Loc(start, self.last_end), path~, annot~, alias_?, types~)
+  Import(loc=Loc(start, self.last_end), path~, annot~, alias_?, types~)
 }
 
 ///|
