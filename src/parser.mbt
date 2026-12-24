@@ -273,7 +273,7 @@ fn Parser::type_def(self : Parser) -> TypeDef raise Error {
   if !self.starts_type_expr() {
     self.fail_with("Expecting type expression")
   }
-  let value = self.type_expr(TopDef)
+  let value = self.type_expr(NoErrorFollow)
   let orig : TypeDef = {
     loc: Loc(start, self.last_end),
     name: TypeName::simple(name),
@@ -287,14 +287,14 @@ fn Parser::type_def(self : Parser) -> TypeDef raise Error {
 
 ///|
 /// The syntactic context of a type expression, which determines the tokens
-/// on which Menhir reduces it (and runs its semantic action).
+/// on which Menhir reduces `type_expr -> type_inst annot` (and runs its
+/// semantic action). Menhir merges all non-error-follow states (`type_def`,
+/// first parenthesized element, annotated or not) into a single LALR state
+/// whose lookahead set is `{TYPE, EOF, STAR, CL_PAREN, COMMA, LIDENT, FROM,
+/// IMPORT, AS}`.
 priv enum Ctx {
-  /// Right-hand side of a type definition
-  TopDef
-  /// First cell of a parenthesized expression, not annotated
-  ParenFirst
-  /// First cell of a parenthesized expression, annotated
-  ParenFirstAnnotated
+  /// Non-error-follow contexts merged by Menhir (type_def and first paren cell)
+  NoErrorFollow
   /// Contexts where the expression can also be reduced on the error token
   ErrorFollow
 }
@@ -455,17 +455,11 @@ fn Parser::annot_expr(self : Parser, first~ : Bool) -> (Cell, Bool) raise Error 
       }
       let a = self.annot()
       self.expect(Colon)
-      let x = self.type_expr(
-        if first {
-          ParenFirstAnnotated
-        } else {
-          ErrorFollow
-        },
-      )
+      let x = self.type_expr(if first { NoErrorFollow } else { ErrorFollow })
       ({ loc: Loc(start, self.last_end), expr: x, annot: a, }, true)
     }
     _ => {
-      let x = self.type_expr(if first { ParenFirst } else { ErrorFollow })
+      let x = self.type_expr(if first { NoErrorFollow } else { ErrorFollow })
       ({ loc: Loc(x.loc().start, self.last_end), expr: x, annot: [], }, false)
     }
   }
@@ -527,9 +521,7 @@ fn Parser::type_inst_rest(
 fn Parser::can_reduce(self : Parser, ctx : Ctx) -> Bool {
   self.is_lident_or_kw() ||
   (match ctx {
-    TopDef => self.tok is (TypeKw | Eof)
-    ParenFirst => self.tok is (Star | ClParen | Comma)
-    ParenFirstAnnotated => self.tok is (Star | ClParen)
+    NoErrorFollow => self.tok is (TypeKw | Eof | Star | ClParen | Comma)
     ErrorFollow => true
   })
 }

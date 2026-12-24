@@ -121,7 +121,7 @@ fn mutate(rand : @random.Rand, src : Bytes) -> Bytes {
   }
   let buf = @buffer.Buffer()
   for p in parts {
-    buf.write_bytes(p)
+    buf.write_bytesview(p)
   }
   buf.contents()
 }
