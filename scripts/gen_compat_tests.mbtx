@@ -212,7 +212,7 @@ async fn generate(
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()
   if args.length() < 2 {
     @stdio.stderr.write(

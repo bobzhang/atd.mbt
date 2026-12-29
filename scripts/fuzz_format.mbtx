@@ -455,7 +455,7 @@ async fn run(exe : String, path : String) -> (Int32, Bytes, String) {
 }
 
 ///|
-async fn main {
+fn main {
   let args = @env.args()
   let count = if args.length() > 1 { @string.parse_int(args[1]) } else { 1000 }
   let seed = if args.length() > 2 { args[2] } else { "0" }
