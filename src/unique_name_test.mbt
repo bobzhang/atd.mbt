@@ -22,7 +22,8 @@ test "unique names: reserved identifiers" {
 }
 
 ///|
-test "panic unique names: safe prefix conflicting with the empty prefix" {
+#panic
+test "unique names: safe prefix conflicting with the empty prefix" {
   ignore(
     @atd.UniqueNames(
       reserved_identifiers=[],
@@ -33,7 +34,8 @@ test "panic unique names: safe prefix conflicting with the empty prefix" {
 }
 
 ///|
-test "panic unique names: safe prefix conflicting with a reserved prefix" {
+#panic
+test "unique names: safe prefix conflicting with a reserved prefix" {
   ignore(
     @atd.UniqueNames(
       reserved_identifiers=[],
