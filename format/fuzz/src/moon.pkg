@@ -1,7 +1,7 @@
 import {
-  "moonbitlang/async",
+  "moonbitlang/core/async",
   "bobzhang/format",
-  "moonbitlang/async/stdio",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/string",
   "moonbitlang/core/encoding/utf8",
 }

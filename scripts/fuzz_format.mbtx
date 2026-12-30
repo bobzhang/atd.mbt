@@ -1,9 +1,9 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
-  "moonbitlang/async@0.22.4/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/random",
   "moonbitlang/core/double",
@@ -34,23 +34,20 @@ let mbt_driver = "_build/native/debug/build/bobzhang/format_fuzz/format_fuzz.exe
 async fn build_drivers(tmp : String) -> String {
   // compile the OCaml driver in a temporary directory, to keep the source
   // tree clean
-  @fs.write_file(
-    tmp + "/driver.ml",
-    @fs.read_file("format/fuzz/driver.ml").binary(),
-  )
+  @fs.write_binary(tmp + "/driver.ml", @fs.read_binary("format/fuzz/driver.ml"))
   let code = @process.run(
-    "ocamlopt",
-    ["driver.ml", "-o", "driver.exe"],
-    cwd=tmp,
-  )
+      "ocamlopt",
+      ["driver.ml", "-o", "driver.exe"],
+      cwd=tmp,
+    ).exit_code
   if code != 0 {
     raise Failure("cannot compile format/fuzz/driver.ml")
   }
   let code = @process.run(
-    "moon",
-    ["build", "--target", "native", "-q"],
-    cwd="format/fuzz",
-  )
+      "moon",
+      ["build", "--target", "native", "-q"],
+      cwd="format/fuzz",
+    ).exit_code
   if code != 0 {
     raise Failure("cannot build format/fuzz")
   }
@@ -446,12 +443,14 @@ fn ocaml_error_message(err : String) -> String? {
 
 ///|
 async fn run(exe : String, path : String) -> (Int32, Bytes, String) {
-  let (code, out, err) = @process.collect_output(
+  let res = @process.run(
     exe,
     [],
-    stdin=@process.redirect_from_file(path),
+    stdin=FromFile(path),
+    stdout=Collect,
+    stderr=Collect,
   )
-  (code, out.binary(), err.text())
+  (res.exit_code, res.stdout_binary(), res.stderr_text())
 }
 
 ///|
@@ -473,7 +472,7 @@ fn main {
   let rejections : Map[String, Int32] = Map([])
   for i in 0..<count {
     let src = script(rand)
-    @fs.write_file(path, src)
+    @fs.write_text(path, src)
     let (code, expected, err) = run(reference_driver, path)
     if code != 0 {
       // OCaml rejected the script (e.g. an invalid format string)
@@ -485,7 +484,7 @@ fn main {
       if !rejections.contains(reason) && code < 0 {
         // a crash means the arguments don't match the format: a bug of the
         // generator
-        @stdio.stdout.write("=== OCaml crashed on script \{i}:\n\{src}")
+        @stdio.stdout.text.write("=== OCaml crashed on script \{i}:\n\{src}")
       }
       rejections[reason] = rejections.get(reason).unwrap_or(0) + 1
       // invalid formats must be rejected by bobzhang/format as well, with
@@ -502,7 +501,7 @@ fn main {
         let mbt_reason = diagnostic.split("\n").next().unwrap_or("").to_owned()
         if mbt_code == 0 || ocaml_error_message(reason) != Some(mbt_reason) {
           diffs += 1
-          @stdio.stdout.write(
+          @stdio.stdout.text.write(
             "=== script \{i} rejected by OCaml (\{reason}), MoonBit: \{mbt_reason} (exit code \{mbt_code})\n\{src}",
           )
         }
@@ -524,22 +523,22 @@ fn main {
     let (code, actual, _) = run(mbt_driver, path)
     if code != 0 || expected != actual {
       diffs += 1
-      @stdio.stdout.write("=== difference for script \{i}:\n")
-      @stdio.stdout.write(src)
-      @stdio.stdout.write("--- OCaml:\n")
+      @stdio.stdout.text.write("=== difference for script \{i}:\n")
+      @stdio.stdout.text.write(src)
+      @stdio.stdout.text.write("--- OCaml:\n")
       @stdio.stdout.write(expected)
-      @stdio.stdout.write("\n--- MoonBit (exit code \{code}):\n")
+      @stdio.stdout.text.write("\n--- MoonBit (exit code \{code}):\n")
       @stdio.stdout.write(actual)
-      @stdio.stdout.write("\n")
+      @stdio.stdout.text.write("\n")
       if diffs >= 5 {
         break
       }
     }
   }
   for reason, n in rejections {
-    @stdio.stdout.write("rejected by OCaml (\{n}): \{reason}\n")
+    @stdio.stdout.text.write("rejected by OCaml (\{n}): \{reason}\n")
   }
-  @stdio.stdout.write(
+  @stdio.stdout.text.write(
     "\{diffs} differences (\{skipped} scripts rejected by OCaml)\n",
   )
   if diffs > 0 {

@@ -8,7 +8,6 @@ description = "Differential fuzzing of bobzhang/format against OCaml's Format (n
 
 import {
   "bobzhang/format@0.1.3",
-  "moonbitlang/async@0.22.11",
 }
 
 source = "src"
