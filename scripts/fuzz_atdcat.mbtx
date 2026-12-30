@@ -1,9 +1,9 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
-  "moonbitlang/async@0.22.4/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/random",
   "moonbitlang/core/string",
@@ -134,15 +134,15 @@ async fn run(exe : String, args : Array[String]) -> (Int32, Bytes, Bytes) {
   } else {
     (exe, args)
   }
-  let (code, out, err) = @process.collect_output(exe, args)
-  (code, out.binary(), err.binary())
+  let res = @process.run(exe, args, stdout=Collect, stderr=Collect)
+  (res.exit_code, res.stdout_binary(), res.stderr_binary())
 }
 
 ///|
 fn main {
   let args = @env.args()
   if args.length() < 2 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "usage: moonx scripts/fuzz_atdcat.mbtx <reference atdcat.exe> [count] [seed] [atdcat]\n",
     )
     raise Failure("missing argument")
@@ -163,28 +163,28 @@ fn main {
   let rand = @random.Rand::chacha8(seed=seed_bytes)
   let sources = []
   for path in find_files(".repos/atd", ".atd") {
-    sources.push(@fs.read_file(path).binary())
+    sources.push(@fs.read_binary(path))
   }
   let tmp = @fs.tmpdir(prefix="atdcat-fuzz")
   let path = tmp + "/fuzz.atd"
   let mut diffs = 0
   for _ in 0..<count {
     let src = mutate(rand, sources[rand.int(limit=sources.length())])
-    @fs.write_file(path, src)
+    @fs.write_binary(path, src)
     for opts in options {
       let expected = run(reference, [..opts, path])
       let actual = run(mbt_atdcat, [..opts, path])
       if expected != actual {
         diffs += 1
-        @stdio.stdout.write(
+        @stdio.stdout.text.write(
           "=== difference with options [\{opts.join(" ")}]:\n",
         )
         @stdio.stdout.write(src)
-        @stdio.stdout.write("\n")
+        @stdio.stdout.text.write("\n")
       }
     }
   }
-  @stdio.stdout.write("\{diffs} differences\n")
+  @stdio.stdout.text.write("\{diffs} differences\n")
   if diffs > 0 {
     raise Failure("differences found")
   }

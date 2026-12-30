@@ -1,9 +1,9 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
-  "moonbitlang/async@0.22.4/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
   "moonbitlang/core/env",
   "moonbitlang/core/encoding/utf8",
 }
@@ -140,14 +140,16 @@ async fn run_reference(
   args : Array[String],
   stdin_file? : String,
 ) -> Case {
-  let (code, out, err) = match stdin_file {
-    None => @process.collect_output(reference, args, cwd~)
+  let res = match stdin_file {
+    None => @process.run(reference, args, cwd~, stdout=Collect, stderr=Collect)
     Some(f) =>
-      @process.collect_output(
+      @process.run(
         reference,
         args,
         cwd~,
-        stdin=@process.redirect_from_file(cwd + "/" + f),
+        stdin=FromFile(cwd + "/" + f),
+        stdout=Collect,
+        stderr=Collect,
       )
   }
   // the program name appears in usage messages
@@ -155,9 +157,9 @@ async fn run_reference(
   {
     args,
     stdin_file,
-    stdout: program_name(out.text()),
-    stderr: program_name(err.text()),
-    code,
+    stdout: program_name(res.stdout_text()),
+    stderr: program_name(res.stderr_text()),
+    code: res.exit_code,
   }
 }
 
@@ -207,15 +209,15 @@ async fn generate(
     lines.push("")
   }
   let path = "\{out_dir}/compat_\{name}_test.mbt"
-  @fs.write_file(path, lines.join("\n"))
-  @stdio.stdout.write("wrote \{path} (\{cases.length()} cases)\n")
+  @fs.write_text(path, lines.join("\n"))
+  @stdio.stdout.text.write("wrote \{path} (\{cases.length()} cases)\n")
 }
 
 ///|
 fn main {
   let args = @env.args()
   if args.length() < 2 {
-    @stdio.stderr.write(
+    @stdio.stderr.text.write(
       "usage: moonx scripts/gen_compat_tests.mbtx <reference atdcat.exe>\n",
     )
     raise Failure("missing argument")
@@ -225,8 +227,7 @@ fn main {
   let inputs = []
   let cases = []
   for rel in find_atd_files(upstream) {
-    guard valid_utf8(@fs.read_file(upstream + "/" + rel).binary())
-      is Some(content) else {
+    guard valid_utf8(@fs.read_binary(upstream + "/" + rel)) is Some(content) else {
       continue
     }
     inputs.push((rel, content))
@@ -271,7 +272,7 @@ fn main {
     if skip.contains(name) {
       continue
     }
-    let content = @utf8.decode(@fs.read_file(errors_dir + "/" + name).binary())
+    let content = @utf8.decode(@fs.read_binary(errors_dir + "/" + name))
     inputs.push((name, content))
     cases.push(run_reference(reference, errors_dir, [name]))
     if content.contains("doc") {

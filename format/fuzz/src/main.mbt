@@ -130,7 +130,7 @@ fn run(ppf : @format.Formatter, line : String) -> Unit {
 
 ///|
 async fn main_async() -> Unit {
-  let script = @stdio.stdin.read_all().binary()
+  let script = @stdio.stdin.read_all()
   let script = String::from_array(script.iter().map(b => b.to_char()).collect())
   let buf = StringBuilder()
   let ppf = @format.Formatter::of_buffer(buf)
@@ -138,7 +138,7 @@ async fn main_async() -> Unit {
     run(ppf, line.to_owned())
   }
   ppf.print_flush()
-  @stdio.stdout.write(buf.to_string())
+  @stdio.stdout.text.write(buf.to_string())
 }
 
 ///|

@@ -24,13 +24,10 @@ async fn main_async() -> Unit {
   let mut stdin : Bytes? = None
   for path in @atdcat_lib.input_files(args) {
     match path {
-      None =>
-        if stdin is None {
-          stdin = Some(@stdio.stdin.read_all().binary())
-        }
+      None => if stdin is None { stdin = Some(@stdio.stdin.read_all()) }
       Some(p) =>
         if !files.contains(p) {
-          files[p] = try @fs.read_file(p).binary() catch {
+          files[p] = try @fs.read_binary(p) catch {
             e => Err("atdcat: cannot read \{p}: \{e}")
           } noraise {
             b => Ok(b)
@@ -59,10 +56,10 @@ async fn main_async() -> Unit {
   }
   let code = @atdcat_lib.run(io, args)
   for o in outputs {
-    @fs.write_file(o.0, o.1)
+    @fs.write_text(o.0, o.1)
   }
-  @stdio.stderr.write(err.to_string())
-  @stdio.stdout.write(out.to_string())
+  @stdio.stderr.text.write(err.to_string())
+  @stdio.stdout.text.write(out.to_string())
   if code != 0 {
     @env.exit(code)
   }

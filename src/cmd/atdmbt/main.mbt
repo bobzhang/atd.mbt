@@ -36,7 +36,7 @@ async fn run(args : ArrayView[String]) -> Unit {
       "-o" | "--output" => {
         i += 1
         if i >= args.length() {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "atdmbt: option '-o' needs an argument.\n" + usage + "\n",
           )
           raise Exit(2)
@@ -44,16 +44,16 @@ async fn run(args : ArrayView[String]) -> Unit {
         output = Some(args[i])
       }
       "-version" | "--version" => {
-        @stdio.stdout.write(@atd.version + "\n")
+        @stdio.stdout.text.write(@atd.version + "\n")
         raise Exit(0)
       }
       "-help" | "--help" | "-h" => {
-        @stdio.stdout.write(usage + "\n")
+        @stdio.stdout.text.write(usage + "\n")
         raise Exit(0)
       }
       arg =>
         if arg.has_prefix("-") {
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "atdmbt: unknown option '\{arg}'.\n" + usage + "\n",
           )
           raise Exit(2)
@@ -64,11 +64,13 @@ async fn run(args : ArrayView[String]) -> Unit {
     i += 1
   }
   if inputs.is_empty() {
-    @stdio.stderr.write(usage + "\n")
+    @stdio.stderr.text.write(usage + "\n")
     raise Exit(2)
   }
   if output is Some(_) && inputs.length() > 1 {
-    @stdio.stderr.write("atdmbt: option '-o' requires a single input file.\n")
+    @stdio.stderr.text.write(
+      "atdmbt: option '-o' requires a single input file.\n",
+    )
     raise Exit(2)
   }
   // Check the destinations, then generate all the code before writing
@@ -81,7 +83,7 @@ async fn run(args : ArrayView[String]) -> Unit {
     }
     match destinations.get(dst) {
       Some(other) => {
-        @stdio.stderr.write(
+        @stdio.stderr.text.write(
           "atdmbt: '\{other}' and '\{input}' would both be written to '\{dst}'.\n",
         )
         raise Exit(2)
@@ -91,7 +93,7 @@ async fn run(args : ArrayView[String]) -> Unit {
   }
   let results = []
   for dst, input in destinations {
-    let src = @fs.read_file(input).binary()
+    let src = @fs.read_binary(input)
     let basename = match input.rev_find("/") {
       Some(i) => input[i + 1:].to_owned()
       None => input
@@ -103,9 +105,9 @@ async fn run(args : ArrayView[String]) -> Unit {
   for r in results {
     let (dst, code) = r
     if dst == "-" {
-      @stdio.stdout.write(code)
+      @stdio.stdout.text.write(code)
     } else {
-      @fs.write_file(dst, code)
+      @fs.write_text(dst, code)
     }
   }
 }
@@ -115,11 +117,11 @@ async fn main_async() -> Unit {
   run(@env.args()) catch {
     Exit(code) => @env.exit(code)
     @atd.AtdError(msg) => {
-      @stdio.stderr.write(msg + "\n")
+      @stdio.stderr.text.write(msg + "\n")
       @env.exit(1)
     }
     e => {
-      @stdio.stderr.write("atdmbt: \{e}\n")
+      @stdio.stderr.text.write("atdmbt: \{e}\n")
       @env.exit(2)
     }
   }

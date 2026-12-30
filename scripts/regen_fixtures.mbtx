@@ -1,9 +1,9 @@
 ----
 import {
-  "moonbitlang/async@0.22.4",
-  "moonbitlang/async@0.22.4/fs",
-  "moonbitlang/async@0.22.4/process",
-  "moonbitlang/async@0.22.4/stdio",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/stdio",
 }
 ----
 
@@ -17,7 +17,7 @@ import {
 
 ///|
 async fn check(cmd : String, args : Array[String], cwd~ : String = ".") -> Unit {
-  let code = @process.run(cmd, args, cwd~)
+  let code = @process.run(cmd, args, cwd~).exit_code
   if code != 0 {
     raise Failure("command failed: \{cmd} \{args.join(" ")}")
   }
@@ -34,7 +34,7 @@ fn main {
     if @fs.kind(dir) is Directory {
       for name in @fs.readdir(dir, sort=true) {
         if name.has_suffix(".atd") {
-          @stdio.stdout.write("\{dir}/\{name}\n")
+          @stdio.stdout.text.write("\{dir}/\{name}\n")
           check(atdmbt, [name], cwd=dir)
         }
       }
